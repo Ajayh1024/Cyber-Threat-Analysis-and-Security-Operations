@@ -1,0 +1,443 @@
+/* Custom Cyber Theme Stylesheet - Cyber Threat Analysis & Security Operations (Bright/Light Theme) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+    --bg-light: #f8fafc;
+    --bg-sidebar: #ffffff;
+    --card-bg: #ffffff;
+    --card-sub-bg: #f1f5f9;
+    --accent-green: #10b981;
+    --accent-red: #f43f5e;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #0ea5e9;
+    --accent-yellow: #f59e0b;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --font-sans: 'Inter', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-light);
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-cyan);
+}
+
+h1, h2, h3, h4, h5, h6, .tech-font {
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+}
+
+/* Layout */
+.wrapper {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+#sidebar {
+    min-width: 250px;
+    max-width: 250px;
+    background: var(--bg-sidebar);
+    color: var(--text-main);
+    transition: all 0.3s;
+    border-right: 1px solid var(--border-color);
+    z-index: 1000;
+    position: relative;
+}
+
+#sidebar .sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: #f8fafc;
+}
+
+#sidebar ul p {
+    color: var(--text-muted);
+    padding: 10px;
+}
+
+#sidebar ul.components {
+    padding: 20px 0 80px 0;
+}
+
+#sidebar ul li a {
+    padding: 12px 20px;
+    font-size: 1.05em;
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.3s;
+    border-left: 3px solid transparent;
+    font-family: var(--font-mono);
+}
+
+#sidebar ul li a:hover {
+    color: var(--accent-cyan);
+    background: #f1f5f9;
+    border-left-color: var(--accent-cyan);
+}
+
+#sidebar ul li.active > a {
+    color: var(--accent-blue);
+    background: #eff6ff;
+    border-left-color: var(--accent-blue);
+}
+
+#content {
+    width: 100%;
+    padding: 30px;
+    min-height: 100vh;
+    transition: all 0.3s;
+}
+
+/* Premium Dashboard Cards */
+.cyber-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+.cyber-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.1), 0 4px 6px -2px rgba(14, 165, 233, 0.05);
+}
+
+.cyber-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+}
+
+.cyber-card.alert-card-danger::before {
+    background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+}
+.cyber-card.alert-card-danger:hover {
+    border-color: var(--accent-red);
+    box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.1), 0 4px 6px -2px rgba(244, 63, 94, 0.05);
+}
+
+.cyber-card.alert-card-success::before {
+    background: linear-gradient(90deg, transparent, var(--accent-green), transparent);
+}
+.cyber-card.alert-card-success:hover {
+    border-color: var(--accent-green);
+    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.1), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+}
+
+/* Glowing text and badges in bright theme - focus on clear text color with high contrast */
+.glow-text-green {
+    color: var(--accent-green);
+    text-shadow: none;
+    font-weight: 600;
+}
+
+.glow-text-cyan {
+    color: var(--accent-cyan);
+    text-shadow: none;
+    font-weight: 600;
+}
+
+.glow-text-red {
+    color: var(--accent-red);
+    text-shadow: none;
+    font-weight: 600;
+}
+
+.glow-text-yellow {
+    color: var(--accent-yellow);
+    text-shadow: none;
+    font-weight: 600;
+}
+
+.badge-glow-critical {
+    background: rgba(244, 63, 94, 0.1);
+    color: var(--accent-red);
+    border: 1px solid var(--accent-red);
+    font-weight: 600;
+}
+.badge-glow-high {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-yellow);
+    border: 1px solid var(--accent-yellow);
+    font-weight: 600;
+}
+.badge-glow-medium {
+    background: rgba(14, 165, 233, 0.1);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    font-weight: 600;
+}
+.badge-glow-low {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-green);
+    border: 1px solid var(--accent-green);
+    font-weight: 600;
+}
+
+/* Tables Styling */
+.table-cyber {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    width: 100%;
+}
+
+.table-cyber th {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border-color);
+    padding: 12px;
+}
+
+.table-cyber td {
+    background: #ffffff;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px;
+}
+
+.table-cyber tr td:first-child {
+    border-left: 1px solid var(--border-color);
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+.table-cyber tr td:last-child {
+    border-right: 1px solid var(--border-color);
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.table-cyber tbody tr {
+    transition: all 0.2s;
+}
+
+.table-cyber tbody tr:hover td {
+    background: var(--card-sub-bg);
+    border-color: var(--accent-cyan);
+}
+
+/* Form Styling */
+.cyber-form .form-control, .cyber-form .form-select {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+.cyber-form .form-control:focus, .cyber-form .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--accent-cyan);
+    color: var(--text-main);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.btn-cyber {
+    background-color: transparent;
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+
+.btn-cyber:hover {
+    background-color: var(--accent-cyan);
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(14, 165, 233, 0.2);
+}
+
+.btn-cyber-red {
+    background-color: transparent;
+    border: 1px solid var(--accent-red);
+    color: var(--accent-red);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+
+.btn-cyber-red:hover {
+    background-color: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(244, 63, 94, 0.2);
+}
+
+.btn-cyber-green {
+    background-color: transparent;
+    border: 1px solid var(--accent-green);
+    color: var(--accent-green);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    transition: all 0.3s;
+}
+
+.btn-cyber-green:hover {
+    background-color: var(--accent-green);
+    color: #fff;
+    box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+}
+
+/* Chat Assistant panel */
+.chat-container {
+    height: 350px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-box {
+    flex-grow: 1;
+    overflow-y: auto;
+    background-color: var(--card-sub-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+.chat-message {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    max-width: 80%;
+    font-size: 0.95em;
+}
+
+.chat-message.user {
+    background-color: var(--accent-blue);
+    color: #fff;
+    align-self: flex-end;
+    margin-left: auto;
+}
+
+.chat-message.bot {
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent-green);
+    color: var(--text-main);
+    align-self: flex-start;
+}
+
+/* Attack Map */
+.map-container {
+    height: 350px;
+    background: var(--card-sub-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.live-attack-line {
+    stroke-dasharray: 5;
+    animation: attackFlow 4s linear infinite;
+}
+
+@keyframes attackFlow {
+    to {
+        stroke-dashoffset: -20;
+    }
+}
+
+/* Auth Screens */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: var(--bg-light);
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
+.auth-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+}
+
+.auth-box.alert-card-danger::before {
+    background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
+}
+
+.auth-box.alert-card-danger:hover {
+    border-color: var(--accent-red);
+    box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.1), 0 4px 6px -2px rgba(244, 63, 94, 0.05);
+}
+
+/* Toast alert transitions */
+.alert-dismissible {
+    border-radius: 6px;
+    border: 1px solid transparent;
+}
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-green);
+    border-color: var(--accent-green);
+}
+.alert-danger {
+    background: rgba(244, 63, 94, 0.1);
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+.alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-yellow);
+    border-color: var(--accent-yellow);
+}
+
+/* Global utility class overrides to enforce bright/light themes */
+.bg-dark {
+    background-color: var(--card-sub-bg) !important;
+}
+.border-dark {
+    border-color: var(--border-color) !important;
+}
+.border-secondary {
+    border-color: var(--border-color) !important;
+}
+.text-white {
+    color: var(--text-main) !important;
+}

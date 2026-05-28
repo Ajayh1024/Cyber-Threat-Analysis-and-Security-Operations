@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Log Analysis & Security Auditing{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0 tech-font glow-text-cyan">LOG ANALYSIS SYSTEM</h2>
+            <span class="text-muted small">Upload active web server/system logs to scan for intrusion vectors, auth errors, and malware signatures</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Log Upload Console Card -->
+        <div class="col-lg-4">
+            <div class="cyber-card">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-file-earmark-arrow-up me-2"></i>LOG INGESTION CONSOLE
+                </h5>
+                <p class="text-muted small">
+                    Upload system log files (max size: 1MB). Our engine runs keyword signature matches to isolate exploitation payloads, malware, and brute force sequences.
+                </p>
+                
+                <form action="{{ url_for('detection.logs_analyzer') }}" method="POST" enctype="multipart/form-data" class="cyber-form mt-4">
+                    <!-- CSRF protection -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div class="mb-4">
+                        <label for="logfile" class="form-label text-muted small tech-font">SELECT LOG FILE (.txt, .log, .csv)</label>
+                        <input class="form-control border-light" type="file" id="logfile" name="logfile" accept=".txt,.log,.csv" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-cyber w-100 py-2">
+                        <i class="bi bi-cpu me-1"></i> RUN ANALYSIS ENGINE
+                    </button>
+                </form>
+                
+                <div class="border-top border-dark mt-4 pt-3 text-muted small" style="font-size: 0.75rem;">
+                    <i class="bi bi-info-circle me-1"></i> Signature classes: <br>
+                    - <strong>Critical</strong>: Trojan, Backdoor, Ransomware, Shellcode<br>
+                    - <strong>High</strong>: UNION SELECT, SQL injection, script&gt; (XSS)<br>
+                    - <strong>Medium</strong>: Failed login, 403 Forbidden, 401 Unauthorized<br>
+                    - <strong>Low</strong>: nmap, port scan, connection refused
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingested File Details Card -->
+        <div class="col-lg-8">
+            <div class="cyber-card h-100">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-activity me-2"></i>ENGINE AUDIT REPORT
+                </h5>
+                
+                {% if filename %}
+                <div class="bg-light p-3 border border-light rounded mb-4">
+                    <div class="row g-2 text-center text-md-start">
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">INGESTED LOG</span>
+                            <span class="text-dark fw-bold tech-font text-truncate d-block" title="{{ filename }}">{{ filename }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">TOTAL LINES SCANNED</span>
+                            <span class="text-info fw-bold tech-font">{{ total_lines }}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <span class="text-muted small d-block">ANOMALIES FOUND</span>
+                            <span class="{% if anomalies %}text-danger glow-text-red{% else %}text-success glow-text-green{% endif %} fw-bold tech-font">
+                                {{ anomalies | length }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Severity Indicators Row -->
+                <div class="row g-2 mb-4 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 border border-light rounded bg-light">
+                            <span class="text-muted small d-block">CRITICAL</span>
+                            <h4 class="m-0 tech-font glow-text-red">{{ severity_counts['Critical'] }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 border border-light rounded bg-light">
+                            <span class="text-muted small d-block">HIGH</span>
+                            <h4 class="m-0 tech-font glow-text-yellow">{{ severity_counts['High'] }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 border border-light rounded bg-light">
+                            <span class="text-muted small d-block">MEDIUM</span>
+                            <h4 class="m-0 tech-font glow-text-cyan">{{ severity_counts['Medium'] }}</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-2 border border-light rounded bg-light">
+                            <span class="text-muted small d-block">LOW</span>
+                            <h4 class="m-0 tech-font glow-text-green">{{ severity_counts['Low'] }}</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anomalies Table -->
+                 <h6 class="tech-font text-dark mb-2">ANOMALOUS EVENTS MATRIX</h6>
+                <div class="table-responsive" style="max-height: 250px;">
+                    <table class="table table-cyber m-0">
+                        <thead>
+                            <tr>
+                                <th>LINE</th>
+                                <th>TYPE</th>
+                                <th>CONTENT SNIPPET</th>
+                                <th>SEVERITY</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if anomalies %}
+                                {% for anomaly in anomalies %}
+                                <tr>
+                                    <td class="tech-font">{{ anomaly.line }}</td>
+                                    <td class="tech-font text-dark">{{ anomaly.type }}</td>
+                                    <td class="text-muted text-truncate" style="max-width: 250px;" title="{{ anomaly.content }}">{{ anomaly.content }}</td>
+                                    <td>
+                                        <span class="badge {% if anomaly.severity == 'Critical' %}badge-glow-critical{% elif anomaly.severity == 'High' %}badge-glow-high{% elif anomaly.severity == 'Medium' %}badge-glow-medium{% else %}badge-glow-low{% endif %}">
+                                            {{ anomaly.severity }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 small tech-font">NO ANOMALIES MATCHED IN THIS LOG FILE</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="d-flex flex-column justify-content-center align-items-center h-75 text-center text-muted py-5">
+                    <i class="bi bi-file-earmark-bar-graph fs-1 mb-2"></i>
+                    <p class="tech-font small m-0">Awaiting Log file upload. Ingestion channel is idle.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

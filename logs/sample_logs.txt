@@ -1,0 +1,11 @@
+[2026-05-25 09:12:01] INFO: Security Operations Daemon initialized successfully. Listening on ports 80, 443.
+[2026-05-25 09:14:22] WARNING: connection refused for IP 198.51.100.150 on service ssh (port 22).
+[2026-05-25 09:15:45] ERROR: Failed login attempt for user 'guest' from IP 192.168.1.88.
+[2026-05-25 09:18:12] WARNING: Port scan signature detected from IP 203.0.113.12 (scanned ports: 21, 22, 23, 80, 443).
+[2026-05-25 09:20:05] ALERT: SQL Injection pattern detected in parameter 'id' matching rule 'UNION SELECT' from IP 192.168.1.45.
+[2026-05-25 09:25:31] INFO: Log backup worker started. Writing archives to /var/log/backup/.
+[2026-05-25 09:30:19] ERROR: Failed login attempt for user 'admin' on portal dashboard from IP 198.51.100.12.
+[2026-05-25 09:35:44] CRITICAL: Trojan signature Trojan.Win32.Downloader matches active memory buffer in service supervisor.exe.
+[2026-05-25 09:40:11] WARNING: connection timed out from gateway interface.
+[2026-05-25 09:45:50] ERROR: XSS script tags "<script>alert(1)</script>" sanitized in contact-us POST form fields.
+[2026-05-25 09:50:00] INFO: Periodic threat intelligence list refreshed. 415 IP indicators synchronized.

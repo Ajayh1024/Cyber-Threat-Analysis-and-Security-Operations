@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Security Operations Center (SOC) Console{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0 tech-font glow-text-red">SECURITY OPERATIONS CENTER (SOC) Panel</h2>
+            <span class="text-muted small">Incident triage, active vector tracking, CVE news, and Threat Copilot</span>
+        </div>
+    </div>
+
+    <!-- Live Attack Map & Chatbot Row -->
+    <div class="row g-4 mb-4">
+        <!-- Live Attack Map column -->
+        <div class="col-lg-8">
+            <div class="cyber-card">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-globe2 me-2"></i>LIVE ATTACK MATRIX (SIMULATION)
+                </h5>
+                <div class="map-container">
+                    <canvas id="attackMapCanvas"></canvas>
+                </div>
+                <div class="mt-3 bg-light p-2 border border-light rounded">
+                    <div class="text-info tech-font small border-bottom border-light pb-1 mb-2">LIVE ATTACK STREAM</div>
+                    <div id="attackLogFeed" style="height: 100px; overflow-y: auto;">
+                        <!-- dynamic log entries from dashboard.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbot & Threat Intel Feed column -->
+        <div class="col-lg-4">
+            <div class="cyber-card d-flex flex-column" style="height: 100%;">
+                <h5 class="tech-font text-success border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-chat-left-code-fill me-2"></i>SOC COPILOT ASSISTANT
+                </h5>
+                
+                <!-- Chatbot box -->
+                <div class="chat-container">
+                    <div class="chat-box d-flex flex-column" id="chatBox">
+                        <div class="chat-message bot">
+                            Welcome Analyst. Ask me about <strong>SQL Injection</strong>, <strong>Phishing URLs</strong>, <strong>CSRF / XSS protections</strong>, or <strong>Incident Triage</strong>.
+                        </div>
+                    </div>
+                    
+                    <form id="chatbotForm" class="cyber-form mt-2">
+                        <div class="input-group">
+                            <input type="text" class="form-control border-light" id="chatInput" placeholder="Ask a threat question..." required autocomplete="off">
+                            <button type="submit" class="btn btn-cyber-green"><i class="bi bi-send-fill"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incident Board & Threat Intel Row -->
+    <div class="row g-4">
+        <!-- Incident Board column -->
+        <div class="col-lg-8">
+            <div class="cyber-card">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-card-checklist me-2"></i>ACTIVE INCIDENTS QUEUE
+                </h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-cyber align-middle m-0">
+                        <thead>
+                            <tr>
+                                <th>INCIDENT</th>
+                                <th>SOURCE IP</th>
+                                <th>SEVERITY</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if incidents %}
+                                {% for incident in incidents %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ incident.title }}</div>
+                                        <div class="small text-muted">{{ incident.description }}</div>
+                                        <div class="tech-font text-info" style="font-size: 0.75rem;">DETECTED: {{ incident.created_at }}</div>
+                                    </td>
+                                    <td class="tech-font">{{ incident.source_ip }}</td>
+                                    <td>
+                                        <span class="badge {% if incident.severity == 'Critical' %}badge-glow-critical{% elif incident.severity == 'High' %}badge-glow-high{% elif incident.severity == 'Medium' %}badge-glow-medium{% else %}badge-glow-low{% endif %}">
+                                            {{ incident.severity }}
+                                        </span>
+                                    </td>
+                                    <td class="tech-font small">{{ incident.status }}</td>
+                                    <td>
+                                        <form action="{{ url_for('dashboard.soc') }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="incident_id" value="{{ incident.id }}">
+                                            
+                                            <select name="status" class="form-select form-select-sm bg-light border-light text-dark d-inline-block w-auto" onchange="this.form.submit()">
+                                                <option value="New" {% if incident.status == 'New' %}selected{% endif %}>New</option>
+                                                <option value="In Progress" {% if incident.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                                <option value="Resolved" {% if incident.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4 small tech-font">NO SECURITY INCIDENTS REPORTED</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Intelligence Feed column -->
+        <div class="col-lg-4">
+            <div class="cyber-card h-100">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-rss-fill me-2"></i>CVE & THREAT FEEDS
+                </h5>
+                
+                <div class="threat-intel-feed" style="max-height: 400px; overflow-y: auto;">
+                    <div class="intel-item bg-light p-2 border border-light rounded mb-2 small">
+                        <div class="d-flex justify-content-between text-danger mb-1 tech-font" style="font-size: 0.75rem;">
+                            <span>CVE-2026-1182 (CRITICAL)</span>
+                            <span>JUST IN</span>
+                        </div>
+                        <div class="text-dark fw-bold mb-1">RCE Vulnerability in core library</div>
+                        <p class="m-0 text-muted" style="font-size: 0.8rem;">
+                            A Remote Code Execution vulnerability exists in core parsing daemons. Apply immediate patching.
+                        </p>
+                    </div>
+
+                    <div class="intel-item bg-light p-2 border border-light rounded mb-2 small">
+                        <div class="d-flex justify-content-between text-warning mb-1 tech-font" style="font-size: 0.75rem;">
+                            <span>US-CERT WARNING (HIGH)</span>
+                            <span>12 hrs ago</span>
+                        </div>
+                        <div class="text-dark fw-bold mb-1">Active Phishing Campaign Targets Banks</div>
+                        <p class="m-0 text-muted" style="font-size: 0.8rem;">
+                            Attackers targeting financial users with cloned landing pages utilizing DNS Hijacking techniques.
+                        </p>
+                    </div>
+
+                    <div class="intel-item bg-light p-2 border border-light rounded mb-2 small">
+                        <div class="d-flex justify-content-between text-info mb-1 tech-font" style="font-size: 0.75rem;">
+                            <span>CISA BULLETINS (MEDIUM)</span>
+                            <span>24 hrs ago</span>
+                        </div>
+                        <div class="text-dark fw-bold mb-1">Threat IP Feeds Updated</div>
+                        <p class="m-0 text-muted" style="font-size: 0.8rem;">
+                            CISA has refreshed the malicious Tor node and Command & Control server blacklist IPs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

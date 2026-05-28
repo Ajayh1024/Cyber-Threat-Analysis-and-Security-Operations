@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}SOC Dashboard - Cyber Threat Analysis{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0 tech-font glow-text-cyan">SECURITY MONITORING DASHBOARD</h2>
+            <span class="text-muted small">Real-time indicators, threat intelligence feeds, and active counters</span>
+        </div>
+        <div class="tech-font text-info small">
+            SYSTEM STATUS: <span class="text-success glow-text-green blink">● OPERATIONAL</span>
+        </div>
+    </div>
+
+    <!-- Active Count Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4 col-lg">
+            <div class="cyber-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted small tech-font">TOTAL THREATS</h6>
+                        <h3 class="m-0 tech-font glow-text-cyan">{{ total_threats }}</h3>
+                    </div>
+                    <i class="bi bi-bug-fill text-info fs-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg">
+            <div class="cyber-card alert-card-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted small tech-font">MALWARE DETECTED</h6>
+                        <h3 class="m-0 tech-font glow-text-red">{{ malware_alerts }}</h3>
+                    </div>
+                    <i class="bi bi-shield-exclamation text-danger fs-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg">
+            <div class="cyber-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted small tech-font">PHISHING ATTEMPTS</h6>
+                        <h3 class="m-0 tech-font glow-text-yellow">{{ phishing_attempts }}</h3>
+                    </div>
+                    <i class="bi bi-envelope-exclamation-fill text-warning fs-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg">
+            <div class="cyber-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted small tech-font">FAILED LOGINS</h6>
+                        <h3 class="m-0 tech-font">{{ failed_logins }}</h3>
+                    </div>
+                    <i class="bi bi-shield-lock-fill text-secondary fs-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg">
+            <div class="cyber-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted small tech-font">SUSPICIOUS IPs</h6>
+                        <h3 class="m-0 tech-font glow-text-cyan">{{ suspicious_ips }}</h3>
+                    </div>
+                    <i class="bi bi-globe2 text-info fs-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="cyber-card" style="height: 350px;">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">THREAT CLASSIFICATION</h5>
+                <div class="position-relative" style="height: 250px;">
+                    <canvas id="threatTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="cyber-card" style="height: 350px;">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">SEVERITY LEVEL SPREAD</h5>
+                <div class="position-relative" style="height: 250px;">
+                    <canvas id="severityChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="cyber-card" style="height: 350px;">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">TIMELINE: LOG VOLUME</h5>
+                <div class="position-relative" style="height: 250px;">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts and Threat Feed -->
+    <div class="row g-4">
+        <!-- Live Notifications Column -->
+        <div class="col-lg-4">
+            <div class="cyber-card h-100">
+                <div class="d-flex justify-content-between align-items-center border-bottom border-dark pb-2 mb-3">
+                    <h5 class="tech-font text-info m-0">ALERTS COMMAND</h5>
+                    {% set unread_count = recent_alerts | selectattr('status', 'equalto', 'Unread') | list | length %}
+                    {% if unread_count > 0 %}
+                    <span class="badge badge-glow-critical" id="unreadAlertBadge">{{ unread_count }} NEW</span>
+                    {% endif %}
+                </div>
+                
+                <div class="alert-list" style="max-height: 280px; overflow-y: auto;">
+                    {% if recent_alerts %}
+                        {% for alert in recent_alerts %}
+                        <div class="alert-item border-start border-3 {% if alert.status == 'Unread' %}border-danger alert-item-unread{% else %}border-secondary{% endif %} bg-dark p-2 mb-2 rounded-end small">
+                            <div class="d-flex justify-content-between text-muted mb-1 tech-font" style="font-size: 0.75rem;">
+                                <span>TYPE: {{ alert.type }}</span>
+                                <span>{{ alert.created_at }}</span>
+                            </div>
+                            <div>{{ alert.message }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-muted text-center py-4 small tech-font">NO SYSTEM ALERTS GENERATED</div>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-3">
+                    <button class="btn btn-cyber w-100 py-1" id="clearAlertsBtn" {% if unread_count == 0 %}disabled{% endif %}>
+                        ACKNOWLEDGE ALL ALERTS
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Logs Table -->
+        <div class="col-lg-8">
+            <div class="cyber-card h-100">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">RECENT THREAT DISCOVERIES</h5>
+                <div class="table-responsive">
+                    <table class="table table-cyber m-0">
+                        <thead>
+                            <tr>
+                                <th>INDICATOR</th>
+                                <th>SOURCE</th>
+                                <th>SEVERITY</th>
+                                <th>TIMESTAMP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_logs %}
+                                {% for log in recent_logs %}
+                                <tr>
+                                    <td class="tech-font">{{ log.type }}</td>
+                                    <td class="text-truncate" style="max-width: 150px;" title="{{ log.source }}">{{ log.source }}</td>
+                                    <td>
+                                        <span class="badge {% if log.severity == 'Critical' %}badge-glow-critical{% elif log.severity == 'High' %}badge-glow-high{% elif log.severity == 'Medium' %}badge-glow-medium{% else %}badge-glow-low{% endif %}">
+                                            {{ log.severity }}
+                                        </span>
+                                    </td>
+                                    <td class="tech-font small text-muted">{{ log.timestamp }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 small tech-font">NO THREAT INDICATORS DETECTED</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

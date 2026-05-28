@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}SOC Registration - Cyber Threat Operations Center{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-box position-relative">
+        <div class="text-center mb-4">
+            <i class="bi bi-shield-plus text-success fs-1 glow-text-green"></i>
+            <h3 class="mt-2 tech-font text-success">RECRUIT ANALYST</h3>
+            <span class="text-muted small text-uppercase">Establish Security Credentials</span>
+        </div>
+        
+        <form action="{{ url_for('auth.signup') }}" method="POST" class="cyber-form">
+            <!-- CSRF token -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div class="mb-3">
+                <label for="username" class="form-label tech-font small text-muted">CHOOSE USERNAME</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-person-plus"></i></span>
+                    <input type="text" class="form-control border-light" id="username" name="username" placeholder="Alphanumeric, 3-20 chars" required autocomplete="off">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label tech-font small text-muted">SECURE PASSPHRASE</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-light text-muted"><i class="bi bi-key"></i></span>
+                    <input type="password" class="form-control border-light" id="password" name="password" placeholder="Min 8 characters" required>
+                </div>
+                <div class="form-text text-muted" style="font-size: 0.75rem;">
+                    Must contain: 1 uppercase, 1 lowercase, 1 digit, and 1 special symbol.
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-cyber-green w-100 py-2"><i class="bi bi-person-check-fill me-1"></i> ENLIST ACCOUNT</button>
+        </form>
+        
+        <div class="text-center mt-4">
+            <span class="text-muted small">Already enlisted?</span>
+            <a href="{{ url_for('auth.login') }}" class="text-success text-decoration-none small ms-1 tech-font">ACCESS PORTAL</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

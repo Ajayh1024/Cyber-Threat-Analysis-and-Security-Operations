@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+
+{% block title %}Threat Scanners & Verification{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="m-0 tech-font glow-text-cyan">THREAT DETECTION MODULE</h2>
+            <span class="text-muted small">Analyze URLs using ML models, audit IP blacklist databases, and verify password strengths</span>
+        </div>
+    </div>
+
+    <!-- Scanners Row -->
+    <div class="row g-4">
+        <!-- URL Scanner Card -->
+        <div class="col-lg-6">
+            <div class="cyber-card h-100">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-link-45deg me-2"></i>PHISHING URL CLASSIFIER (REGEX + ML)
+                </h5>
+                <p class="text-muted small">
+                    Processes URL string features (dots, slashes, keywords) and passes them to a <strong>Random Forest Classifier</strong>.
+                </p>
+                
+                <form id="urlScanForm" class="cyber-form mb-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="urlInput" class="form-label text-muted small tech-font">TARGET URL</label>
+                        <input type="text" class="form-control border-light" id="urlInput" placeholder="e.g. secure-paypal-login-update.com/signin" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-cyber py-2 w-100"><i class="bi bi-search me-1"></i> ANALYZE URL</button>
+                </form>
+                
+                <!-- URL Scan Results -->
+                <div id="urlResults" class="d-none bg-light p-3 border border-light rounded tech-font small">
+                    <div class="d-flex justify-content-between mb-2 pb-1 border-bottom border-light">
+                        <span>ANALYSIS RESULT:</span>
+                        <span id="urlClassification" class="fw-bold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>ML MODEL CONFIDENCE:</span>
+                        <span id="urlConfidence" class="text-dark"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>SEVERITY CATEGORY:</span>
+                        <span id="urlSeverity" class="badge"></span>
+                    </div>
+                    <div class="mb-2">
+                        <span>INDICATORS TRIGGERED:</span>
+                        <ul id="urlReasons" class="mt-1 ps-3 text-muted"></ul>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-top border-light">
+                        <span>RECOMMENDED ACTION:</span>
+                        <span id="urlAction" class="text-info"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IP Checker Card -->
+        <div class="col-lg-6">
+            <div class="cyber-card h-100">
+                <h5 class="tech-font text-info border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-shield-slash me-2"></i>MALICIOUS IP REPUTATION CHECKER
+                </h5>
+                <p class="text-muted small">
+                    Audits target IPv4 addresses against local indicators and CISA C2 server threat intelligence lists.
+                </p>
+                
+                <form id="ipScanForm" class="cyber-form mb-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="mb-3">
+                        <label for="ipInput" class="form-label text-muted small tech-font">TARGET IPv4 ADDRESS</label>
+                        <input type="text" class="form-control border-light" id="ipInput" placeholder="e.g. 198.51.100.22" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-cyber py-2 w-100"><i class="bi bi-search me-1"></i> AUDIT IP</button>
+                </form>
+                
+                <!-- IP Scan Results -->
+                <div id="ipResults" class="d-none bg-light p-3 border border-light rounded tech-font small">
+                    <div class="d-flex justify-content-between mb-2 pb-1 border-bottom border-light">
+                        <span>IP REPUTATION:</span>
+                        <span id="ipClassification" class="fw-bold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 d-none" id="ipThreatRow">
+                        <span>THREAT CATEGORY:</span>
+                        <span id="ipThreatType" class="text-dark"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 d-none" id="ipSeverityRow">
+                        <span>SEVERITY:</span>
+                        <span id="ipSeverity" class="badge"></span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-top border-light">
+                        <span>RECOMMENDED ACTION:</span>
+                        <span id="ipAction" class="text-info"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Checker Row -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="cyber-card">
+                <h5 class="tech-font text-success border-bottom border-dark pb-2 mb-3">
+                    <i class="bi bi-key-fill me-2"></i>SECURE PASSPHRASE AUDIT (STRENGTH CHECKER)
+                </h5>
+                <p class="text-muted small">
+                    Verify account passphrase complexity parameters locally before deployment.
+                </p>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="cyber-form">
+                            <div class="mb-3">
+                                <label for="pwdCheckInput" class="form-label text-muted small tech-font">TEST PASSPHRASE</label>
+                                <input type="password" class="form-control border-light" id="pwdCheckInput" placeholder="Type password here...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 d-flex flex-column justify-content-center">
+                        <div class="progress bg-light border border-light mb-2" style="height: 12px;">
+                            <div class="progress-bar bg-danger" id="pwdStrengthBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="tech-font small mb-2">
+                            STRENGTH RATING: <span id="pwdStrengthLabel" class="text-danger fw-bold">WEAK (0/4 checks)</span>
+                        </div>
+                        <ul class="list-unstyled text-muted small m-0" id="pwdCriteriaList">
+                            <li id="crit-len" class="text-danger"><i class="bi bi-x-circle me-1"></i> Length: At least 8 characters</li>
+                            <li id="crit-case" class="text-danger"><i class="bi bi-x-circle me-1"></i> Case: Mixed uppercase and lowercase</li>
+                            <li id="crit-num" class="text-danger"><i class="bi bi-x-circle me-1"></i> Numeric: At least one digit</li>
+                            <li id="crit-spec" class="text-danger"><i class="bi bi-x-circle me-1"></i> Special: At least one symbol (!@#$%^&*)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    // 1. Phishing URL Scanner
+    const urlForm = document.getElementById("urlScanForm");
+    urlForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const urlVal = document.getElementById("urlInput").value.trim();
+        if (!urlVal) return;
+
+        const formData = new FormData();
+        formData.append("url", urlVal);
+        formData.append("csrf_token", csrfToken);
+
+        fetch("/detection/url", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                const resultsPanel = document.getElementById("urlResults");
+                resultsPanel.classList.remove("d-none");
+
+                const classification = document.getElementById("urlClassification");
+                classification.textContent = data.final_classification.toUpperCase();
+                
+                if (data.final_classification === "Malicious") {
+                    classification.className = "fw-bold text-danger glow-text-red";
+                    document.getElementById("urlSeverity").textContent = data.severity.toUpperCase();
+                    document.getElementById("urlSeverity").className = `badge badge-glow-${data.severity.toLowerCase()}`;
+                } else {
+                    classification.className = "fw-bold text-success glow-text-green";
+                    document.getElementById("urlSeverity").textContent = "LOW";
+                    document.getElementById("urlSeverity").className = "badge badge-glow-low";
+                }
+
+                document.getElementById("urlConfidence").textContent = `${data.ml_confidence}%`;
+                document.getElementById("urlAction").textContent = data.recommendation;
+
+                const reasonsList = document.getElementById("urlReasons");
+                reasonsList.replaceChildren(); // Safe clear
+                
+                if (data.reasons.length > 0) {
+                    data.reasons.forEach(r => {
+                        const li = document.createElement("li");
+                        li.textContent = r;
+                        reasonsList.appendChild(li);
+                    });
+                } else {
+                    const li = document.createElement("li");
+                    li.textContent = "No standard rule triggers. Classification determined solely via ML features.";
+                    reasonsList.appendChild(li);
+                }
+            }
+        })
+        .catch(err => console.error("URL Scan error:", err));
+    });
+
+    // 2. IP Reputation Checker
+    const ipForm = document.getElementById("ipScanForm");
+    ipForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const ipVal = document.getElementById("ipInput").value.trim();
+        if (!ipVal) return;
+
+        const formData = new FormData();
+        formData.append("ip", ipVal);
+        formData.append("csrf_token", csrfToken);
+
+        fetch("/detection/ip", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => {
+            if (!res.ok) {
+                return res.json().then(d => { throw new Error(d.message || "Invalid IP"); });
+            }
+            return res.json();
+        })
+        .then(data => {
+            if (data.status === "success") {
+                const resultsPanel = document.getElementById("ipResults");
+                resultsPanel.classList.remove("d-none");
+
+                const classification = document.getElementById("ipClassification");
+                const threatRow = document.getElementById("ipThreatRow");
+                const severityRow = document.getElementById("ipSeverityRow");
+
+                if (data.blacklisted) {
+                    classification.textContent = "MALICIOUS";
+                    classification.className = "fw-bold text-danger glow-text-red";
+                    
+                    threatRow.classList.remove("d-none");
+                    document.getElementById("ipThreatType").textContent = data.type;
+                    
+                    severityRow.classList.remove("d-none");
+                    document.getElementById("ipSeverity").textContent = data.severity.toUpperCase();
+                    document.getElementById("ipSeverity").className = `badge badge-glow-${data.severity.toLowerCase()}`;
+                } else {
+                    classification.textContent = "SAFE (UNLISTED)";
+                    classification.className = "fw-bold text-success glow-text-green";
+                    
+                    threatRow.classList.add("d-none");
+                    severityRow.classList.add("d-none");
+                }
+                document.getElementById("ipAction").textContent = data.recommendation;
+            }
+        })
+        .catch(err => {
+            alert(err.message);
+        });
+    });
+
+    // 3. Password Strength Audit
+    const pwdInput = document.getElementById("pwdCheckInput");
+    const strengthBar = document.getElementById("pwdStrengthBar");
+    const strengthLabel = document.getElementById("pwdStrengthLabel");
+
+    const critLen = document.getElementById("crit-len");
+    const critCase = document.getElementById("crit-case");
+    const critNum = document.getElementById("crit-num");
+    const critSpec = document.getElementById("crit-spec");
+
+    pwdInput.addEventListener("input", function () {
+        const val = pwdInput.value;
+        let score = 0;
+
+        // Length Check
+        const hasLen = val.length >= 8;
+        if (hasLen) {
+            score++;
+            critLen.className = "text-success";
+            critLen.querySelector("i").className = "bi bi-check-circle-fill me-1";
+        } else {
+            critLen.className = "text-danger";
+            critLen.querySelector("i").className = "bi bi-x-circle me-1";
+        }
+
+        // Case Check
+        const hasCase = /[a-z]/.test(val) && /[A-Z]/.test(val);
+        if (hasCase) {
+            score++;
+            critCase.className = "text-success";
+            critCase.querySelector("i").className = "bi bi-check-circle-fill me-1";
+        } else {
+            critCase.className = "text-danger";
+            critCase.querySelector("i").className = "bi bi-x-circle me-1";
+        }
+
+        // Numbers Check
+        const hasNum = /\d/.test(val);
+        if (hasNum) {
+            score++;
+            critNum.className = "text-success";
+            critNum.querySelector("i").className = "bi bi-check-circle-fill me-1";
+        } else {
+            critNum.className = "text-danger";
+            critNum.querySelector("i").className = "bi bi-x-circle me-1";
+        }
+
+        // Special Character Check
+        const hasSpec = /[!@#$%^&*(),.?":{}|<>]/.test(val);
+        if (hasSpec) {
+            score++;
+            critSpec.className = "text-success";
+            critSpec.querySelector("i").className = "bi bi-check-circle-fill me-1";
+        } else {
+            critSpec.className = "text-danger";
+            critSpec.querySelector("i").className = "bi bi-x-circle me-1";
+        }
+
+        // Update progress bar UI
+        const percent = (score / 4) * 100;
+        strengthBar.style.width = `${percent}%`;
+        strengthBar.setAttribute("aria-valuenow", percent);
+
+        if (score === 0) {
+            strengthBar.className = "progress-bar bg-danger";
+            strengthLabel.textContent = "WEAK (0/4 checks)";
+            strengthLabel.className = "text-danger fw-bold";
+        } else if (score <= 2) {
+            strengthBar.className = "progress-bar bg-warning";
+            strengthLabel.textContent = "MODERATE (1-2/4 checks)";
+            strengthLabel.className = "text-warning fw-bold";
+        } else if (score === 3) {
+            strengthBar.className = "progress-bar bg-info";
+            strengthLabel.textContent = "GOOD (3/4 checks)";
+            strengthLabel.className = "text-info fw-bold";
+        } else if (score === 4) {
+            strengthBar.className = "progress-bar bg-success";
+            strengthLabel.textContent = "STRONG (4/4 checks)";
+            strengthLabel.className = "text-success fw-bold";
+        }
+    });
+});
+</script>
+{% endblock %}
