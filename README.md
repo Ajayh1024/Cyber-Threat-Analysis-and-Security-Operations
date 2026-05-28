@@ -1,4 +1,4 @@
-# 🛡️ Cyber Threat Analysis & Security Operations Console
+# 🛡️ "Cyber Threat Analysis and Security Operations"
 
 [![Python Version](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![Flask Version](https://img.shields.io/badge/flask-3.0%2B-green.svg)](https://flask.palletsprojects.com/)
